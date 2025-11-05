@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Gastos Personales</title>
+  <link rel="stylesheet" href="expense-styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>💰 Control de Gastos Personales</h1>
+      <p class="subtitle">Gestiona tus finanzas de manera inteligente</p>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="summary-cards">
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-content">
+          <h3>Total Gastado</h3>
+          <p class="card-value" id="totalExpenses">$0.00</p>
+          <span class="card-label">Este mes</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <div class="card-content">
+          <h3>Promedio Diario</h3>
+          <p class="card-value" id="avgDaily">$0.00</p>
+          <span class="card-label">Últimos 30 días</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <div class="card-content">
+          <h3>Presupuesto</h3>
+          <p class="card-value" id="budgetRemaining">$0.00</p>
+          <span class="card-label">Restante</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <div class="card-content">
+          <h3>Mayor Gasto</h3>
+          <p class="card-value" id="maxExpense">$0.00</p>
+          <span class="card-label">Este mes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Budget Section -->
+    <section class="budget-section">
+      <div class="budget-header">
+        <h2>Presupuesto Mensual</h2>
+        <div class="budget-controls">
+          <input type="number" id="budgetInput" placeholder="Establecer presupuesto" min="0" step="100">
+          <button class="btn btn-primary" id="setBudgetBtn">Establecer</button>
+        </div>
+      </div>
+      <div class="budget-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" id="budgetProgress"></div>
+        </div>
+        <div class="budget-info">
+          <span id="budgetSpent">$0</span> / <span id="budgetTotal">$0</span>
+          <span class="budget-percentage" id="budgetPercentage">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Left Panel: Form -->
+      <aside class="form-panel">
+        <h2>Agregar Gasto</h2>
+        <form id="expenseForm">
+          <div class="form-group">
+            <label for="expenseAmount">Monto ($)</label>
+            <input type="number" id="expenseAmount" required min="0" step="0.01" placeholder="0.00">
+          </div>
+          
+          <div class="form-group">
+            <label for="expenseCategory">Categoría</label>
+            <select id="expenseCategory" required>
+              <option value="">Seleccionar...</option>
+              <option value="Comida">🍔 Comida</option>
+              <option value="Transporte">🚗 Transporte</option>
+              <option value="Entretenimiento">🎬 Entretenimiento</option>
+              <option value="Compras">🛍️ Compras</option>
+              <option value="Facturas">📄 Facturas</option>
+              <option value="Salud">⚕️ Salud</option>
+              <option value="Educación">📚 Educación</option>
+              <option value="Otros">📦 Otros</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="expenseDate">Fecha</label>
+            <input type="date" id="expenseDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="paymentMethod">Método de Pago</label>
+            <select id="paymentMethod" required>
+              <option value="">Seleccionar...</option>
+              <option value="Efectivo">💵 Efectivo</option>
+              <option value="Tarjeta">💳 Tarjeta</option>
+              <option value="Transferencia">🏦 Transferencia</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="expenseDescription">Descripción</label>
+            <textarea id="expenseDescription" rows="3" placeholder="Detalles del gasto..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Agregar Gasto</button>
+            <button type="button" class="btn btn-secondary" id="cancelBtn" style="display:none;">Cancelar</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Right Panel: Charts and Data -->
+      <main class="data-panel">
+        <!-- Filters -->
+        <section class="filters">
+          <h2>Filtros y Búsqueda</h2>
+          <div class="filter-controls">
+            <div class="filter-group">
+              <label for="viewMode">Vista</label>
+              <select id="viewMode">
+                <option value="monthly">Mensual</option>
+                <option value="weekly">Semanal</option>
+                <option value="daily">Diaria</option>
+                <option value="yearly">Anual</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filterCategory">Categoría</label>
+              <select id="filterCategory">
+                <option value="all">Todas</option>
+                <option value="Comida">Comida</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Entretenimiento">Entretenimiento</option>
+                <option value="Compras">Compras</option>
+                <option value="Facturas">Facturas</option>
+                <option value="Salud">Salud</option>
+                <option value="Educación">Educación</option>
+                <option value="Otros">Otros</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="dateFrom">Desde</label>
+              <input type="date" id="dateFrom">
+            </div>
+
+            <div class="filter-group">
+              <label for="dateTo">Hasta</label>
+              <input type="date" id="dateTo">
+            </div>
+
+            <div class="filter-group">
+              <label for="searchInput">Buscar</label>
+              <input type="text" id="searchInput" placeholder="Buscar descripción...">
+            </div>
+
+            <button class="btn btn-secondary" id="clearFiltersBtn">Limpiar Filtros</button>
+          </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="charts">
+          <div class="chart-container">
+            <h3>Gastos por Categoría</h3>
+            <canvas id="categoryChart"></canvas>
+          </div>
+          <div class="chart-container">
+            <h3>Tendencia de Gastos</h3>
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div class="chart-container full-width">
+            <h3>Comparación Mensual</h3>
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </section>
+
+        <!-- Expense List -->
+        <section class="expense-list">
+          <div class="list-header">
+            <h2>Historial de Gastos</h2>
+            <div class="list-actions">
+              <button class="btn btn-secondary" id="exportBtn">📥 Exportar</button>
+              <button class="btn btn-secondary" id="importBtn">📤 Importar</button>
+              <input type="file" id="importFile" accept=".json" style="display:none;">
+              <button class="btn btn-danger" id="clearAllBtn">🗑️ Limpiar Todo</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table id="expenseTable">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Categoría</th>
+                  <th>Descripción</th>
+                  <th>Método</th>
+                  <th>Monto</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody">
+                <tr>
+                  <td colspan="6" class="no-data">No hay gastos registrados</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal for confirmations -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Confirmar</h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="modalConfirm">Confirmar</button>
+        <button class="btn btn-secondary" id="modalCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="expense-tracker.js"></script>
+</body>
+</html>
